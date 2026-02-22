@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eva Store | Cart</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #f43f5e;
+            /* Reddish for cart */
+            --text-main: #f8fafc;
+            --text-sec: #94a3b8;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 1.5rem 5%;
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin: 0;
+        }
+
+        .logo {
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            font-size: 1.5rem;
+        }
+
+        .back-link {
+            color: var(--text-sec);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: white;
+        }
+
+        .cart-container {
+            max-width: 800px;
+            margin: 3rem auto;
+            width: 90%;
+            flex-grow: 1;
+        }
+
+        .cart-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 1rem;
+        }
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: 80px 1fr auto auto;
+            gap: 1.5rem;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .item-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #334155;
+        }
+
+        .item-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .item-price {
+            color: var(--text-sec);
+            font-size: 0.9rem;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 8px;
+            padding: 0.25rem;
+        }
+
+        .qty-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            border-radius: 6px;
+        }
+
+        .qty-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .qty-display {
+            width: 30px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .item-total {
+            font-weight: 700;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .checkout-section {
+            margin-top: 3rem;
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: right;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .total-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .checkout-btn {
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(225, 29, 72, 0.4);
+        }
+
+        .empty-cart-msg {
+            text-align: center;
+            color: var(--text-sec);
+            margin-top: 4rem;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <a href="home.html" class="logo">Eva Store</a>
+        <a href="home.html" class="back-link">← Continue Shopping</a>
+    </header>
+
+    <div class="cart-container">
+        <h1 class="cart-title">Your Cart</h1>
+        <div id="cartItems"></div>
+
+        <div class="checkout-section" id="checkoutSection">
+            <span class="total-price">Total: $<span id="grandTotal">0.00</span></span>
+            <button class="checkout-btn" onclick="purchase()">Continue to Purchase</button>
+        </div>
+    </div>
+
+    <script>
+        // Use cart from localStorage, but verify structure
+        let rawCart = JSON.parse(localStorage.getItem('cart') || sessionStorage.getItem('cart') || '[]');
+
+        // We need to group items by ID to handle quantity
+        // The rawCart is just a list of pushed items {id, name, price, img}
+        // Let's consolidate into a map: id -> { ...product, qty }
+
+        let cartMap = {};
+
+        rawCart.forEach(item => {
+            if (cartMap[item.id]) {
+                cartMap[item.id].qty += 1;
+            } else {
+                cartMap[item.id] = { ...item, qty: 1 };
+            }
+        });
+
+        // Convert back to array for rendering
+        let cartList = Object.values(cartMap);
+
+        const container = document.getElementById('cartItems');
+        const checkoutSection = document.getElementById('checkoutSection');
+        const grandTotalEl = document.getElementById('grandTotal');
+
+        function render() {
+            container.innerHTML = '';
+            let total = 0;
+
+            if (cartList.length === 0) {
+                container.innerHTML = '<p class="empty-cart-msg">Your cart is empty.</p>';
+                checkoutSection.style.display = 'none';
+                return;
+            }
+
+            checkoutSection.style.display = 'block';
+
+            cartList.forEach((item, index) => {
+                const itemTotal = item.price * item.qty;
+                total += itemTotal;
+
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <img src="${item.img}" alt="${item.name}" class="item-img">
+                    <div class="item-info">
+                        <h3>${item.name}</h3>
+                        <span class="item-price">$${item.price.toFixed(2)}</span>
+                    </div>
+                    <div class="quantity-controls">
+                        <button class="qty-btn" onclick="updateQty(${index}, -1)">-</button>
+                        <span class="qty-display">${item.qty}</span>
+                        <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
+                    </div>
+                    <div class="item-total">$${itemTotal.toFixed(2)}</div>
+                `;
+                container.appendChild(div);
+            });
+
+            grandTotalEl.textContent = total.toFixed(2);
+        }
+
+        window.updateQty = function (index, change) {
+            if (change > 0) {
+                cartList[index].qty += 1;
+            }
+            else {
+
+                if (cartList[index].qty > 0) {
+
+                    cartList[index].qty -= 1;
+                }
+            }
+
+            // Re-render
+            render();
+        };
+
+        window.purchase = function () {
+            window.location.href = 'purchase.html';
+        };
+
+        render();
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eva Store</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #6366f1;
+            --text-main: #f8fafc;
+            --text-sec: #94a3b8;
+            --accent: #22d3ee;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #818cf8, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links a {
+            color: var(--text-sec);
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background: var(--primary);
+            color: white;
+            font-size: 0.7rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            /* Hidden if 0 */
+            transition: all 0.3s;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 3rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 250px;
+            object-fit: contain;
+            cursor: pointer;
+            /* Suggests interactivity */
+            transition: transform 0.5s;
+        }
+
+        .product-card:hover .card-img {
+            transform: scale(1.05);
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .product-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-price {
+            color: var(--accent);
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .add-btn {
+            width: 100%;
+            background: var(--bg-color);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 0.8rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            /* It says pointer but requires hold */
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .add-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Loading bar for hold interaction */
+        .add-btn::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 3px;
+            width: 0%;
+            background: var(--primary);
+            transition: width 0s linear;
+        }
+
+        .add-btn.holding::after {
+            width: 100%;
+            transition: width 2s linear;
+            /* The 2s requirement */
+            opacity: 0;
+            /* Hide the bar */
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">Eva Store</div>
+        <nav class="nav-links">
+            <a href="login.html" onclick="logout()">Logout</a>
+            <a href="cart.html" class="cart-icon">
+                Cart 🛒
+                <span class="cart-badge" id="cartBadge">0</span>
+            </a>
+        </nav>
+    </header>
+
+    <div class="products-grid">
+        <!-- Product 1 -->
+        <article class="product-card" data-id="1" data-name="laptop" data-price="299">
+            <img src="product1.jpg" alt="Watch" class="card-img">
+            <div class="card-content">
+                <h3 class="product-title">laptop</h3>
+                <span class="product-price">$299.00</span>
+                <button class="add-btn">Add to Cart</button>
+            </div>
+        </article>
+
+        <!-- Product 2 -->
+        <article class="product-card" data-id="2" data-name="phone" data-price="149">
+            <img src="product2.jpg" alt="Earbuds" class="card-img">
+            <div class="card-content">
+                <h3 class="product-title">phone</h3>
+                <span class="product-price">$149.00</span>
+                <button class="add-btn">Add to Cart</button>
+            </div>
+        </article>
+
+        <!-- Product 3 -->
+        <article class="product-card" data-id="3" data-name="Smart watch" data-price="100">
+            <img src="product3.jpg" alt="Keyboard" class="card-img">
+            <div class="card-content">
+                <h3 class="product-title">Smart watch</h3>
+                <span class="product-price">$100.00</span>
+                <button class="add-btn">Add to Cart</button>
+            </div>
+        </article>
+    </div>
+
+    <div class="toast" id="toast">
+        <span>✓</span> Item added to cart!
+    </div>
+
+    <script>
+        // Store
+        let cart = JSON.parse(localStorage.getItem('cart') || sessionStorage.getItem('cart') || '[]');
+        updateBadge();
+
+        function addToCart(product) {
+            cart.push(product);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            sessionStorage.setItem('cart', JSON.stringify(cart));
+            updateBadge();
+            showToast(product.name);
+        }
+
+        function updateBadge() {
+            const badge = document.getElementById('cartBadge');
+            badge.textContent = cart.length;
+            badge.style.opacity = cart.length > 0 ? 1 : 0;
+        }
+
+        function showToast(productName) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = '<span>✓</span> ' + productName + ' added!';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function logout() {
+            // Optional clear
+        }
+
+        document.querySelectorAll('.add-btn').forEach(img => {
+            img.addEventListener('click', function () {
+                const card = this.closest('.product-card');
+                const product = {
+                    id: card.dataset.id,
+                    name: card.dataset.name,
+                    price: parseFloat(card.dataset.price),
+                    img: this.src // Store image for cart page
+                };
+                addToCart(product);
+            });
+        });
+
+        document.querySelectorAll('.add-btn').forEach(btn => {
+            let holdTimer;
+            const holdDuration = 2000; // 2 seconds
+
+            const startHold = (e) => {
+                // Prevent default click behavior
+                e.preventDefault();
+
+                btn.classList.add('holding'); // Starts the CSS loading bar
+
+                holdTimer = setTimeout(() => {
+                    // Success after 2s
+                    const card = btn.closest('.product-card');
+                    const product = {
+                        id: card.dataset.id,
+                        name: card.dataset.name,
+                        price: parseFloat(card.dataset.price),
+                        img: card.querySelector('img').src
+                    };
+                    addToCart(product);
+                    btn.classList.remove('holding');
+
+                    // Visual feedback specifically for the button
+                    const originalText = btn.textContent;
+                    btn.textContent = 'Added!';
+                    btn.style.background = 'var(--primary)';
+                    btn.style.color = '#fff';
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                        btn.style.background = '';
+                        btn.style.color = '';
+                    }, 1000);
+
+                }, holdDuration);
+            };
+
+            const cancelHold = () => {
+                clearTimeout(holdTimer);
+                btn.classList.remove('holding');
+            };
+
+            // Mouse events
+            btn.addEventListener('mousedown', startHold);
+            btn.addEventListener('mouseup', cancelHold);
+            btn.addEventListener('mouseleave', cancelHold);
+
+            
+            // Touch events for mobile
+            btn.addEventListener('touchstart', startHold);
+            btn.addEventListener('touchend', cancelHold);
+
+            // On normal click, do nothing
+            btn.addEventListener('click', (e) => { });
+        });
+
+        // Check if user should be logged in based on previous step? 
+        // Not strictly enforced but good practice.
+    </script>
+</body>
+
+</html>
